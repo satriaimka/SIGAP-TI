@@ -1,0 +1,520 @@
+{
+    "info": {
+        "name": "SIGAP TI - BPS NTB API",
+        "description": "REST API untuk Sistem Layanan Internal Terpadu BPS Provinsi NTB",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000/api",
+            "type": "string"
+        },
+        {
+            "key": "token",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"admin@bps.go.id\",\n  \"password\": \"password\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": ["{{base_url}}"],
+                            "path": ["login"]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/profile",
+                            "host": ["{{base_url}}"],
+                            "path": ["auth", "profile"]
+                        }
+                    }
+                },
+                {
+                    "name": "Change Password",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"current_password\": \"password\",\n  \"new_password\": \"newpassword123\",\n  \"new_password_confirmation\": \"newpassword123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/change-password",
+                            "host": ["{{base_url}}"],
+                            "path": ["auth", "change-password"]
+                        }
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/logout",
+                            "host": ["{{base_url}}"],
+                            "path": ["auth", "logout"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Dashboard",
+            "item": [
+                {
+                    "name": "Get Dashboard",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/dashboard",
+                            "host": ["{{base_url}}"],
+                            "path": ["dashboard"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tickets",
+            "item": [
+                {
+                    "name": "List Tickets",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/tickets?per_page=15",
+                            "host": ["{{base_url}}"],
+                            "path": ["tickets"],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                },
+                                {
+                                    "key": "type",
+                                    "value": "repair",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "submitted",
+                                    "disabled": true
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Create Repair Ticket",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "kode_barang",
+                                    "value": "3.02.01.01.001",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "nup",
+                                    "value": "00001",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "description",
+                                    "value": "Laptop tidak bisa menyala",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "attachments[]",
+                                    "type": "file",
+                                    "src": []
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/tickets/repair",
+                            "host": ["{{base_url}}"],
+                            "path": ["tickets", "repair"]
+                        }
+                    }
+                },
+                {
+                    "name": "Create Zoom Booking",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"meeting_title\": \"Rapat Koordinasi\",\n  \"description\": \"Rapat bulanan tim\",\n  \"start_at\": \"2024-12-01 09:00:00\",\n  \"end_at\": \"2024-12-01 11:00:00\",\n  \"participants_count\": 50,\n  \"meeting_password\": \"rapat123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/tickets/zoom",
+                            "host": ["{{base_url}}"],
+                            "path": ["tickets", "zoom"]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Ticket Detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/tickets/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["tickets", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Assign Ticket",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"assignee_id\": 4\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/tickets/1/assign",
+                            "host": ["{{base_url}}"],
+                            "path": ["tickets", "1", "assign"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Diagnosis",
+            "item": [
+                {
+                    "name": "Create Diagnosis",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"diagnosis_description\": \"RAM rusak, perlu diganti\",\n  \"next_action\": \"sparepart\",\n  \"cost_estimate\": 500000,\n  \"estimated_completion_days\": 3,\n  \"sparepart_name\": \"RAM DDR4 8GB\",\n  \"sparepart_spec\": \"Kingston DDR4 8GB 2666MHz\",\n  \"sparepart_quantity\": 1,\n  \"sparepart_unit\": \"pcs\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/tickets/1/diagnosis",
+                            "host": ["{{base_url}}"],
+                            "path": ["tickets", "1", "diagnosis"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Work Orders",
+            "item": [
+                {
+                    "name": "List Work Orders",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/work-orders",
+                            "host": ["{{base_url}}"],
+                            "path": ["work-orders"]
+                        }
+                    }
+                },
+                {
+                    "name": "Update WO Status",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"in_procurement\",\n  \"note\": \"Sedang dalam proses pengadaan\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/work-orders/1/status",
+                            "host": ["{{base_url}}"],
+                            "path": ["work-orders", "1", "status"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Zoom Bookings",
+            "item": [
+                {
+                    "name": "List Bookings",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/zoom/bookings",
+                            "host": ["{{base_url}}"],
+                            "path": ["zoom", "bookings"]
+                        }
+                    }
+                },
+                {
+                    "name": "Approve Booking",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"zoom_account_id\": 1,\n  \"meeting_id\": \"123-456-789\",\n  \"meeting_link\": \"https://zoom.us/j/123456789\",\n  \"note\": \"Approved\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/zoom/bookings/1/approve",
+                            "host": ["{{base_url}}"],
+                            "path": ["zoom", "bookings", "1", "approve"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Reports",
+            "item": [
+                {
+                    "name": "Summary Report",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reports/summary?from_date=2024-01-01&to_date=2024-12-31",
+                            "host": ["{{base_url}}"],
+                            "path": ["reports", "summary"],
+                            "query": [
+                                {
+                                    "key": "from_date",
+                                    "value": "2024-01-01"
+                                },
+                                {
+                                    "key": "to_date",
+                                    "value": "2024-12-31"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Technician Performance",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reports/technician-performance",
+                            "host": ["{{base_url}}"],
+                            "path": ["reports", "technician-performance"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Users (Super Admin)",
+            "item": [
+                {
+                    "name": "List Users",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/users",
+                            "host": ["{{base_url}}"],
+                            "path": ["users"]
+                        }
+                    }
+                },
+                {
+                    "name": "Create User",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"unit_id\": 1,\n  \"name\": \"New User\",\n  \"email\": \"newuser@bps.go.id\",\n  \"password\": \"password123\",\n  \"phone\": \"081234567890\",\n  \"status\": \"active\",\n  \"role_ids\": [1]\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/users",
+                            "host": ["{{base_url}}"],
+                            "path": ["users"]
+                        }
+                    }
+                },
+                {
+                    "name": "Reset User Password",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"new_password\": \"resetpassword123\",\n  \"new_password_confirmation\": \"resetpassword123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/users/2/reset-password",
+                            "host": ["{{base_url}}"],
+                            "path": ["users", "2", "reset-password"]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
