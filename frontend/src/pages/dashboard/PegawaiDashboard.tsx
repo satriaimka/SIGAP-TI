@@ -1,14 +1,44 @@
+import { useEffect, useState } from 'react';
 import { Card } from '../../components/ui/Card';
 import { useAuthStore } from '../../store/authStore';
+import { statisticsApi, type TicketStatistics, type ZoomStatistics } from '../../api/statistics';
 
 export const PegawaiDashboard = () => {
   const { user } = useAuthStore();
-  const stats = {
-    myTickets: 0,
-    pendingTickets: 0,
-    resolvedTickets: 0,
-    myZoomBookings: 0,
-  };
+  const [ticketStats, setTicketStats] = useState<TicketStatistics | null>(null);
+  const [zoomStats, setZoomStats] = useState<ZoomStatistics | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        setLoading(true);
+        const [tickets, zoom] = await Promise.all([
+          statisticsApi.getTicketStats().catch(() => null),
+          statisticsApi.getZoomStats().catch(() => null),
+        ]);
+        setTicketStats(tickets);
+        setZoomStats(zoom);
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="text-gray-600 mt-4">Memuat data dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -28,7 +58,7 @@ export const PegawaiDashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-blue-100 text-sm">Total Tiket Saya</p>
-                <p className="text-3xl font-bold mt-1">{stats.myTickets}</p>
+                <p className="text-3xl font-bold mt-1">{ticketStats?.total || 0}</p>
               </div>
               <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -43,7 +73,7 @@ export const PegawaiDashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-yellow-100 text-sm">Menunggu Proses</p>
-                <p className="text-3xl font-bold mt-1">{stats.pendingTickets}</p>
+                <p className="text-3xl font-bold mt-1">{(ticketStats?.submitted || 0) + (ticketStats?.in_progress || 0)}</p>
               </div>
               <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -57,7 +87,7 @@ export const PegawaiDashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-green-100 text-sm">Selesai</p>
-                <p className="text-3xl font-bold mt-1">{stats.resolvedTickets}</p>
+                <p className="text-3xl font-bold mt-1">{ticketStats?.resolved || 0}</p>
               </div>
               <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -71,7 +101,7 @@ export const PegawaiDashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-teal-100 text-sm">Booking Zoom</p>
-                <p className="text-3xl font-bold mt-1">{stats.myZoomBookings}</p>
+                <p className="text-3xl font-bold mt-1">{zoomStats?.total || 0}</p>
               </div>
               <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
                 <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">

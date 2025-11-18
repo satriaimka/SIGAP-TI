@@ -50,16 +50,7 @@ export const TicketListPage = () => {
     return <span className={`px-2 py-1 text-xs font-medium rounded-full ${bg} ${text}`}>{label}</span>;
   };
 
-  const getPriorityBadge = (priority: string) => {
-    const config: Record<string, { bg: string; text: string }> = {
-      low: { bg: 'bg-gray-100', text: 'text-gray-800' },
-      medium: { bg: 'bg-blue-100', text: 'text-blue-800' },
-      high: { bg: 'bg-orange-100', text: 'text-orange-800' },
-      urgent: { bg: 'bg-red-100', text: 'text-red-800' },
-    };
-    const { bg, text } = config[priority] || config.low;
-    return <span className={`px-2 py-1 text-xs font-medium rounded ${bg} ${text}`}>{priority.toUpperCase()}</span>;
-  };
+
 
   const getTypeBadge = (type: string) => {
     return type === 'repair' ? (
@@ -147,19 +138,6 @@ export const TicketListPage = () => {
                 <option value="closed">Closed</option>
               </select>
             </div>
-            <div>
-              <select
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                value={filters.priority || ''}
-                onChange={(e) => setFilters({ ...filters, priority: e.target.value, page: 1 })}
-              >
-                <option value="">Semua Prioritas</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
-              </select>
-            </div>
           </div>
         </Card>
 
@@ -186,7 +164,6 @@ export const TicketListPage = () => {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipe</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pemohon</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prioritas</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
@@ -206,7 +183,6 @@ export const TicketListPage = () => {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">{ticket.requester?.name}</div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">{getPriorityBadge(ticket.priority)}</td>
                         <td className="px-6 py-4 whitespace-nowrap">{getStatusBadge(ticket.status)}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {formatDate(ticket.created_at)}

@@ -86,16 +86,7 @@ export const TicketDetailPage = () => {
     return <span className={`px-3 py-1 text-sm font-medium rounded-full ${bg} ${text}`}>{label}</span>;
   };
 
-  const getPriorityBadge = (priority: string) => {
-    const config: Record<string, { bg: string; text: string }> = {
-      low: { bg: 'bg-gray-100', text: 'text-gray-800' },
-      medium: { bg: 'bg-blue-100', text: 'text-blue-800' },
-      high: { bg: 'bg-orange-100', text: 'text-orange-800' },
-      urgent: { bg: 'bg-red-100', text: 'text-red-800' },
-    };
-    const { bg, text } = config[priority] || config.low;
-    return <span className={`px-3 py-1 text-sm font-medium rounded ${bg} ${text}`}>{priority.toUpperCase()}</span>;
-  };
+
 
   const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('id-ID', {
@@ -146,7 +137,6 @@ export const TicketDetailPage = () => {
           </div>
           <div className="flex items-center space-x-3">
             {getStatusBadge(ticket.status)}
-            {getPriorityBadge(ticket.priority)}
           </div>
         </div>
 

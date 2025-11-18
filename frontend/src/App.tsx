@@ -12,6 +12,7 @@ import { WorkOrderListPage } from './pages/workorders/WorkOrderListPage';
 import { ZoomBookingListPage } from './pages/zoom/ZoomBookingListPage';
 import { ReportsPage } from './pages/reports/ReportsPage';
 import { AssetControlCardsPage } from './pages/assets/AssetControlCardsPage';
+import { ProfilePage } from './pages/profile/ProfilePage';
 import { useAuthStore } from './store/authStore';
 
 // Protected Route Component
@@ -166,6 +167,18 @@ function App() {
             <ProtectedRoute>
               <MainLayout>
                 <ReportsPage />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+        
+        {/* Profile Route */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <MainLayout>
+                <ProfilePage />
               </MainLayout>
             </ProtectedRoute>
           }

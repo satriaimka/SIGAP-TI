@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Card } from '../../components/ui/Card';
-import { dashboardApi, type DashboardData, type RecentTicket } from '../../api/dashboard';
-import { assetsApi, type AssetStats } from '../../api/assets';
+import { statisticsApi, type TicketStatistics, type WorkOrderStatistics, type UserStatistics, type BmnStatistics } from '../../api/statistics';
+import { ticketsApi } from '../../api/tickets';
+import { type Ticket } from '../../types/ticket';
 
 export const SuperAdminDashboard = () => {
-  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
-  const [recentActivities, setRecentActivities] = useState<RecentTicket[]>([]);
-  const [assetStats, setAssetStats] = useState<AssetStats | null>(null);
+  const [ticketStats, setTicketStats] = useState<TicketStatistics | null>(null);
+  const [workOrderStats, setWorkOrderStats] = useState<WorkOrderStatistics | null>(null);
+  const [userStats, setUserStats] = useState<UserStatistics | null>(null);
+  const [bmnStats, setBmnStats] = useState<BmnStatistics | null>(null);
+  const [recentTickets, setRecentTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,20 +19,19 @@ export const SuperAdminDashboard = () => {
         setLoading(true);
         setError(null);
         
-        const [statsData, activitiesData, assetsData] = await Promise.all([
-          dashboardApi.getStats(),
-          dashboardApi.getRecentActivities(),
-          assetsApi.getStats().catch(() => ({
-            total_assets: 0,
-            condition_baik: 0,
-            condition_rusak_ringan: 0,
-            condition_rusak_berat: 0,
-          })),
+        const [tickets, workOrders, users, bmn, recent] = await Promise.all([
+          statisticsApi.getTicketStats().catch(() => null),
+          statisticsApi.getWorkOrderStats().catch(() => null),
+          statisticsApi.getUserStats().catch(() => null),
+          statisticsApi.getBmnStats().catch(() => null),
+          ticketsApi.getTickets({ page: 1, per_page: 5 }).catch(() => ({ data: [] })),
         ]);
 
-        setDashboardData(statsData);
-        setRecentActivities(activitiesData);
-        setAssetStats(assetsData);
+        setTicketStats(tickets);
+        setWorkOrderStats(workOrders);
+        setUserStats(users);
+        setBmnStats(bmn);
+        setRecentTickets(recent.data || []);
       } catch (err) {
         console.error('Error fetching dashboard data:', err);
         setError('Gagal memuat data dashboard');
@@ -71,13 +73,10 @@ export const SuperAdminDashboard = () => {
     );
   }
 
-  const totalTickets = dashboardData?.general_stats?.tickets_by_status 
-    ? Object.values(dashboardData.general_stats.tickets_by_status).reduce((a, b) => a + b, 0)
-    : 0;
-
-  const pendingTickets = dashboardData?.general_stats?.tickets_by_status?.submitted || 0;
-  const workOrders = dashboardData?.admin_penyedia_stats?.total_wo || 0;
-  const totalUsers = dashboardData?.super_admin_stats?.total_users || 0;
+  const totalTickets = ticketStats?.total || 0;
+  const pendingTickets = ticketStats?.submitted || 0;
+  const totalWorkOrders = workOrderStats?.total || 0;
+  const totalUsers = userStats?.total_users || 0;
 
   const stats = [
     {
@@ -102,7 +101,7 @@ export const SuperAdminDashboard = () => {
     },
     {
       title: 'Work Order',
-      value: workOrders.toString(),
+      value: totalWorkOrders.toString(),
       icon: (
         <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -178,36 +177,36 @@ export const SuperAdminDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Tickets */}
         <Card title="Tiket Terbaru">
-          {recentActivities.length > 0 ? (
+          {recentTickets.length > 0 ? (
             <>
               <div className="space-y-4">
-                {recentActivities.map((activity, index) => (
+                {recentTickets.map((ticket, index) => (
                   <div
                     key={index}
                     className="flex items-start justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900 truncate">
-                        Tiket {activity.action === 'created' ? 'dibuat' : activity.action}
+                        {ticket.title}
                       </p>
-                      <p className="text-xs text-gray-500 mt-1">{activity.ticket_code}</p>
+                      <p className="text-xs text-gray-500 mt-1">{ticket.code}</p>
                     </div>
                     <div className="ml-4 flex flex-col items-end space-y-2">
-                      {getStatusBadge(activity.status)}
-                      <span className="text-xs text-gray-500">{formatDate(activity.created_at)}</span>
+                      {getStatusBadge(ticket.status)}
+                      <span className="text-xs text-gray-500">{formatDate(ticket.created_at)}</span>
                     </div>
                   </div>
                 ))}
               </div>
               <div className="mt-4 pt-4 border-t border-gray-200">
-                <button className="text-sm font-medium text-blue-600 hover:text-blue-700">
+                <a href="/tickets" className="text-sm font-medium text-blue-600 hover:text-blue-700">
                   Lihat Semua Tiket →
-                </button>
+                </a>
               </div>
             </>
           ) : (
             <div className="text-center py-8 text-gray-500">
-              <p className="text-sm">Belum ada aktivitas tiket</p>
+              <p className="text-sm">Belum ada tiket</p>
             </div>
           )}
         </Card>
@@ -215,11 +214,17 @@ export const SuperAdminDashboard = () => {
         {/* Quick Stats Chart */}
         <Card title="Statistik Status Tiket">
           <div className="space-y-4">
-            {dashboardData?.general_stats?.tickets_by_status && Object.entries(dashboardData.general_stats.tickets_by_status).map(([status, count]) => {
+            {ticketStats && Object.entries({
+              submitted: ticketStats.submitted,
+              in_progress: ticketStats.in_progress,
+              waiting_wo: ticketStats.waiting_wo,
+              resolved: ticketStats.resolved,
+              closed: ticketStats.closed,
+              unrepairable: ticketStats.unrepairable,
+            }).map(([status, count]) => {
               const percentage = totalTickets > 0 ? (count / totalTickets) * 100 : 0;
               const statusLabels: Record<string, string> = {
                 submitted: 'Submitted',
-                assigned: 'Assigned',
                 in_progress: 'In Progress',
                 waiting_wo: 'Waiting WO',
                 resolved: 'Resolved',
@@ -228,7 +233,6 @@ export const SuperAdminDashboard = () => {
               };
               const colors: Record<string, string> = {
                 submitted: 'bg-yellow-600',
-                assigned: 'bg-blue-600',
                 in_progress: 'bg-purple-600',
                 waiting_wo: 'bg-orange-600',
                 resolved: 'bg-green-600',
@@ -286,19 +290,19 @@ export const SuperAdminDashboard = () => {
           <div className="grid grid-cols-2 gap-4">
             <div className="p-4 bg-gray-50 rounded-lg">
               <p className="text-xs text-gray-600 mb-1">Total Asset BMN</p>
-              <p className="text-2xl font-bold text-gray-900">{assetStats?.total_assets || 0}</p>
+              <p className="text-2xl font-bold text-gray-900">{bmnStats?.total_assets || 0}</p>
             </div>
             <div className="p-4 bg-gray-50 rounded-lg">
               <p className="text-xs text-gray-600 mb-1">Asset Baik</p>
-              <p className="text-2xl font-bold text-green-600">{assetStats?.condition_baik || 0}</p>
+              <p className="text-2xl font-bold text-green-600">{bmnStats?.condition_baik || 0}</p>
             </div>
             <div className="p-4 bg-gray-50 rounded-lg">
               <p className="text-xs text-gray-600 mb-1">Asset Rusak Ringan</p>
-              <p className="text-2xl font-bold text-yellow-600">{assetStats?.condition_rusak_ringan || 0}</p>
+              <p className="text-2xl font-bold text-yellow-600">{bmnStats?.condition_rusak_ringan || 0}</p>
             </div>
             <div className="p-4 bg-gray-50 rounded-lg">
               <p className="text-xs text-gray-600 mb-1">Asset Rusak Berat</p>
-              <p className="text-2xl font-bold text-red-600">{assetStats?.condition_rusak_berat || 0}</p>
+              <p className="text-2xl font-bold text-red-600">{bmnStats?.condition_rusak_berat || 0}</p>
             </div>
           </div>
         </Card>

@@ -5,10 +5,10 @@ export interface User {
   phone: string | null;
   status: string;
   avatar_url: string | null;
-  unit?: {
+  unit?: string | {
     id: number;
     name: string;
-  };
+  } | null;
   roles: string[];
   created_at: string;
   updated_at: string;

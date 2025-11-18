@@ -24,10 +24,16 @@ export const ticketsApi = {
       });
     }
 
-    const response = await apiClient.get<TicketListResponse>(
+    const response = await apiClient.get<any>(
       `/tickets?${params.toString()}`
     );
-    return response.data;
+    
+    // Backend returns {success, data, meta}
+    return {
+      success: response.data.success,
+      data: response.data.data,
+      meta: response.data.meta,
+    };
   },
 
   // Get single ticket detail
@@ -36,14 +42,64 @@ export const ticketsApi = {
     return response.data.data;
   },
 
+  // Get ticket statistics
+  getStatistics: async (): Promise<any> => {
+    const response = await apiClient.get('/tickets/statistics');
+    return response.data.data;
+  },
+
   // Create repair ticket
   createRepairTicket: async (data: CreateTicketRepairData): Promise<Ticket> => {
+    // Jika ada attachments, kirim sebagai FormData
+    if (data.attachments && data.attachments.length > 0) {
+      const formData = new FormData();
+      formData.append('title', data.title);
+      formData.append('description', data.description || '');
+      formData.append('location', data.location);
+      formData.append('kode_barang', data.kode_barang);
+      formData.append('nup', data.nup);
+      
+      // Append files
+      data.attachments.forEach((file) => {
+        formData.append('attachments[]', file);
+      });
+
+      const response = await apiClient.post<TicketResponse>('/tickets/repair', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response.data.data;
+    }
+
+    // Jika tidak ada file, kirim sebagai JSON
     const response = await apiClient.post<TicketResponse>('/tickets/repair', data);
     return response.data.data;
   },
 
   // Create zoom booking ticket
   createZoomTicket: async (data: CreateTicketZoomData): Promise<Ticket> => {
+    // Jika ada supporting_file, kirim sebagai FormData
+    if (data.supporting_file) {
+      const formData = new FormData();
+      formData.append('title', data.title);
+      if (data.description) formData.append('description', data.description);
+      formData.append('start_at', data.start_at);
+      formData.append('end_at', data.end_at);
+      if (data.cohost_name) formData.append('cohost_name', data.cohost_name);
+      if (data.breakout_rooms) formData.append('breakout_rooms', data.breakout_rooms.toString());
+      if (data.participants_est) formData.append('participants_est', data.participants_est.toString());
+      formData.append('supporting_file', data.supporting_file);
+
+      const response = await apiClient.post<TicketResponse>('/tickets/zoom', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response.data.data;
+    }
+
+    // Jika tidak ada file, kirim sebagai JSON
     const response = await apiClient.post<TicketResponse>('/tickets/zoom', data);
     return response.data.data;
   },
@@ -74,7 +130,7 @@ export const ticketsApi = {
 
   // Get recommended technician
   getRecommendedTechnician: async () => {
-    const response = await apiClient.get('/tickets/recommended-technician');
+    const response = await apiClient.get('/tickets/recommend/technician');
     return response.data.data;
   },
 
@@ -115,14 +171,6 @@ export const commentsApi = {
     const response = await apiClient.post(`/tickets/${ticketId}/comments`, {
       comment,
       is_internal: isInternal,
-    });
-    return response.data.data;
-  },
-
-  // Update comment
-  updateComment: async (ticketId: number, commentId: number, comment: string): Promise<TicketComment> => {
-    const response = await apiClient.patch(`/tickets/${ticketId}/comments/${commentId}`, {
-      comment,
     });
     return response.data.data;
   },

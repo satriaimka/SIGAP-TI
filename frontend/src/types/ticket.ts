@@ -25,7 +25,6 @@ export interface Ticket {
   type: 'repair' | 'zoom';
   title: string;
   description: string;
-  priority: 'low' | 'medium' | 'high' | 'urgent';
   status: 'submitted' | 'assigned' | 'in_progress' | 'waiting_wo' | 'resolved' | 'closed' | 'unrepairable' | 'cancelled';
   requester_id: number;
   requester?: User;
@@ -107,7 +106,6 @@ export interface CreateTicketZoomData {
 export interface UpdateTicketData {
   title?: string;
   description?: string;
-  priority?: 'low' | 'medium' | 'high' | 'urgent';
   location?: string;
   problem_category?: string;
   asset_code?: string;
@@ -141,7 +139,6 @@ export interface TicketFilters {
   search?: string;
   type?: 'repair' | 'zoom' | '';
   status?: string;
-  priority?: string;
   requester_id?: number;
   assignee_id?: number;
   unit_id?: number;
